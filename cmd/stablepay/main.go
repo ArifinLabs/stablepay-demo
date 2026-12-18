@@ -23,14 +23,14 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/arifintahu/stablepay-demo/internal/api"
-	"github.com/arifintahu/stablepay-demo/internal/chain/evm"
-	"github.com/arifintahu/stablepay-demo/internal/config"
-	"github.com/arifintahu/stablepay-demo/internal/hdwallet"
-	"github.com/arifintahu/stablepay-demo/internal/reconcile"
-	"github.com/arifintahu/stablepay-demo/internal/store"
-	"github.com/arifintahu/stablepay-demo/internal/watcher"
-	"github.com/arifintahu/stablepay-demo/internal/webhook"
+	"github.com/ArifinLabs/stablepay-demo/internal/api"
+	"github.com/ArifinLabs/stablepay-demo/internal/chain/evm"
+	"github.com/ArifinLabs/stablepay-demo/internal/config"
+	"github.com/ArifinLabs/stablepay-demo/internal/hdwallet"
+	"github.com/ArifinLabs/stablepay-demo/internal/reconcile"
+	"github.com/ArifinLabs/stablepay-demo/internal/store"
+	"github.com/ArifinLabs/stablepay-demo/internal/watcher"
+	"github.com/ArifinLabs/stablepay-demo/internal/webhook"
 )
 
 const usage = `usage: stablepay <command>

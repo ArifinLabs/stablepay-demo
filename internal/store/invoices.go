@@ -8,8 +8,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
-	"github.com/arifintahu/stablepay-demo/internal/invoice"
-	"github.com/arifintahu/stablepay-demo/internal/money"
+	"github.com/ArifinLabs/stablepay-demo/internal/invoice"
+	"github.com/ArifinLabs/stablepay-demo/internal/money"
 )
 
 type Merchant struct {

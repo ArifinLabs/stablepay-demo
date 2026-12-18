@@ -30,11 +30,11 @@ import (
 	"github.com/google/uuid"
 	"github.com/skip2/go-qrcode"
 
-	"github.com/arifintahu/stablepay-demo/internal/hdwallet"
-	"github.com/arifintahu/stablepay-demo/internal/money"
-	"github.com/arifintahu/stablepay-demo/internal/store"
-	"github.com/arifintahu/stablepay-demo/internal/view"
-	"github.com/arifintahu/stablepay-demo/web"
+	"github.com/ArifinLabs/stablepay-demo/internal/hdwallet"
+	"github.com/ArifinLabs/stablepay-demo/internal/money"
+	"github.com/ArifinLabs/stablepay-demo/internal/store"
+	"github.com/ArifinLabs/stablepay-demo/internal/view"
+	"github.com/ArifinLabs/stablepay-demo/web"
 )
 
 type Config struct {

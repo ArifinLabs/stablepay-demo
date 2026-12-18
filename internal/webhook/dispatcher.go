@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/arifintahu/stablepay-demo/internal/store"
+	"github.com/ArifinLabs/stablepay-demo/internal/store"
 )
 
 // Dispatcher delivers pending webhook events from the outbox.

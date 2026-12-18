@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/arifintahu/stablepay-demo/internal/hdwallet"
-	"github.com/arifintahu/stablepay-demo/internal/store"
-	"github.com/arifintahu/stablepay-demo/internal/testutil"
+	"github.com/ArifinLabs/stablepay-demo/internal/hdwallet"
+	"github.com/ArifinLabs/stablepay-demo/internal/store"
+	"github.com/ArifinLabs/stablepay-demo/internal/testutil"
 )
 
 const admin = "test-admin-token-0123456789"

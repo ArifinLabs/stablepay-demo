@@ -11,7 +11,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/arifintahu/stablepay-demo/internal/money"
+	"github.com/ArifinLabs/stablepay-demo/internal/money"
 )
 
 // ErrBlockNotFound: the chain has no block at that height (yet, or any more

@@ -1,4 +1,4 @@
-module github.com/arifintahu/stablepay-demo
+module github.com/ArifinLabs/stablepay-demo
 
 go 1.27.0
 

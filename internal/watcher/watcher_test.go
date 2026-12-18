@@ -12,12 +12,12 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/arifintahu/stablepay-demo/internal/chain"
-	"github.com/arifintahu/stablepay-demo/internal/invoice"
-	"github.com/arifintahu/stablepay-demo/internal/ledger"
-	"github.com/arifintahu/stablepay-demo/internal/money"
-	"github.com/arifintahu/stablepay-demo/internal/store"
-	"github.com/arifintahu/stablepay-demo/internal/testutil"
+	"github.com/ArifinLabs/stablepay-demo/internal/chain"
+	"github.com/ArifinLabs/stablepay-demo/internal/invoice"
+	"github.com/ArifinLabs/stablepay-demo/internal/ledger"
+	"github.com/ArifinLabs/stablepay-demo/internal/money"
+	"github.com/ArifinLabs/stablepay-demo/internal/store"
+	"github.com/ArifinLabs/stablepay-demo/internal/testutil"
 )
 
 // ---- a fake chain with controllable reorgs ----

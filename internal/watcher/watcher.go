@@ -27,11 +27,11 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/arifintahu/stablepay-demo/internal/chain"
-	"github.com/arifintahu/stablepay-demo/internal/invoice"
-	"github.com/arifintahu/stablepay-demo/internal/ledger"
-	"github.com/arifintahu/stablepay-demo/internal/store"
-	"github.com/arifintahu/stablepay-demo/internal/view"
+	"github.com/ArifinLabs/stablepay-demo/internal/chain"
+	"github.com/ArifinLabs/stablepay-demo/internal/invoice"
+	"github.com/ArifinLabs/stablepay-demo/internal/ledger"
+	"github.com/ArifinLabs/stablepay-demo/internal/store"
+	"github.com/ArifinLabs/stablepay-demo/internal/view"
 )
 
 // ErrHalt means the chain contradicts data we already treated as final

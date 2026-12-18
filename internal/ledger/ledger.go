@@ -17,7 +17,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/arifintahu/stablepay-demo/internal/store"
+	"github.com/ArifinLabs/stablepay-demo/internal/store"
 )
 
 // DepositAccount is the asset account of one deposit address for one token.

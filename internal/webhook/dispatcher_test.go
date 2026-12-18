@@ -12,9 +12,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/arifintahu/stablepay-demo/internal/money"
-	"github.com/arifintahu/stablepay-demo/internal/store"
-	"github.com/arifintahu/stablepay-demo/internal/testutil"
+	"github.com/ArifinLabs/stablepay-demo/internal/money"
+	"github.com/ArifinLabs/stablepay-demo/internal/store"
+	"github.com/ArifinLabs/stablepay-demo/internal/testutil"
 )
 
 func TestBackoff(t *testing.T) {

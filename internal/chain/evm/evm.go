@@ -15,8 +15,8 @@ import (
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/ethclient"
 
-	"github.com/arifintahu/stablepay-demo/internal/chain"
-	"github.com/arifintahu/stablepay-demo/internal/money"
+	"github.com/ArifinLabs/stablepay-demo/internal/chain"
+	"github.com/ArifinLabs/stablepay-demo/internal/money"
 )
 
 // TransferTopic is keccak256("Transfer(address,address,uint256)").

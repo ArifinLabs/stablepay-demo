@@ -12,7 +12,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/arifintahu/stablepay-demo/internal/money"
+	"github.com/ArifinLabs/stablepay-demo/internal/money"
 )
 
 // Status is the payment state of an invoice.

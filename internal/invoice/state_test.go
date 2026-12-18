@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/arifintahu/stablepay-demo/internal/money"
+	"github.com/ArifinLabs/stablepay-demo/internal/money"
 )
 
 var (

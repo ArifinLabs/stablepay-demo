@@ -14,10 +14,10 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/arifintahu/stablepay-demo/internal/chain"
-	"github.com/arifintahu/stablepay-demo/internal/ledger"
-	"github.com/arifintahu/stablepay-demo/internal/money"
-	"github.com/arifintahu/stablepay-demo/internal/store"
+	"github.com/ArifinLabs/stablepay-demo/internal/chain"
+	"github.com/ArifinLabs/stablepay-demo/internal/ledger"
+	"github.com/ArifinLabs/stablepay-demo/internal/money"
+	"github.com/ArifinLabs/stablepay-demo/internal/store"
 )
 
 type Row struct {
