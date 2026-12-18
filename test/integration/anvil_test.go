@@ -113,12 +113,11 @@ func loadArtifact(t *testing.T) (abi.ABI, []byte) {
 
 // chainEnv sends transactions and controls Anvil.
 type chainEnv struct {
-	t     *testing.T
-	ctx   context.Context
-	c     *evm.Client
-	abi   abi.ABI
-	nonce map[common.Address]uint64
-	mu    sync.Mutex
+	t   *testing.T
+	ctx context.Context
+	c   *evm.Client
+	abi abi.ABI
+	mu  sync.Mutex
 }
 
 func (e *chainEnv) key(hexKey string) *ecdsa.PrivateKey {
@@ -399,7 +398,7 @@ func TestEndToEndOnAnvil(t *testing.T) {
 		t.Fatal(err)
 	}
 	var sb strings.Builder
-	rep.Write(&sb)
+	_ = rep.Write(&sb)
 	t.Log("\n" + sb.String())
 	if !rep.OK() {
 		t.Fatal("reconciliation mismatch")

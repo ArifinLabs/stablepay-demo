@@ -255,7 +255,9 @@ func runReconcile(ctx context.Context, cfg config.Config) error {
 	if err != nil {
 		return err
 	}
-	r.Write(os.Stdout)
+	if err := r.Write(os.Stdout); err != nil {
+		return err
+	}
 	if !r.OK() {
 		return errors.New("reconciliation found " + strings.TrimSpace(fmt.Sprint(r.Mismatches)) + " mismatches")
 	}

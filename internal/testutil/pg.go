@@ -24,7 +24,7 @@ func Postgres(t *testing.T, name string) string {
 	if err != nil {
 		t.Fatalf("connect admin db: %v", err)
 	}
-	defer conn.Close(ctx)
+	defer func() { _ = conn.Close(ctx) }()
 	ident := pgx.Identifier{name}.Sanitize()
 	if _, err := conn.Exec(ctx, `DROP DATABASE IF EXISTS `+ident+` WITH (FORCE)`); err != nil {
 		t.Fatalf("drop db: %v", err)

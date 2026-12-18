@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"math/big"
+	"strings"
 	"text/tabwriter"
 
 	"github.com/arifintahu/stablepay-demo/internal/chain"
@@ -81,7 +82,8 @@ func Run(ctx context.Context, c chain.Chain, q store.Q, tokens []store.Token, co
 
 // Write prints the report as a table. Rows where both sides are zero are
 // summarised, not listed.
-func (r Report) Write(w io.Writer) {
+func (r Report) Write(out io.Writer) error {
+	w := &strings.Builder{}
 	fmt.Fprintf(w, "Reconciliation on %s at block %d\n\n", r.Chain, r.Block)
 	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', tabwriter.AlignRight)
 	fmt.Fprintln(tw, "ADDRESS\tTOKEN\tLEDGER\tON CHAIN\tDIFF\t")
@@ -94,7 +96,7 @@ func (r Report) Write(w io.Writer) {
 		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t\n", row.Address, row.Token.Symbol,
 			row.Ledger.Format(row.Token.Decimals), row.OnChain.Format(row.Token.Decimals), row.Diff)
 	}
-	tw.Flush()
+	_ = tw.Flush() // writes to a strings.Builder cannot fail
 	fmt.Fprintf(w, "\n%d address/token pairs checked (%d empty on both sides), %d mismatched\n", len(r.Rows), empty, r.Mismatches)
 	fmt.Fprintf(w, "Ledger trial balance: debits %s, credits %s\n", r.Debits, r.Credits)
 	if r.OK() {
@@ -102,4 +104,6 @@ func (r Report) Write(w io.Writer) {
 	} else {
 		fmt.Fprintln(w, "RESULT: MISMATCH, investigate before paying out")
 	}
+	_, err := io.WriteString(out, w.String())
+	return err
 }

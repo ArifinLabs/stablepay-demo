@@ -425,7 +425,7 @@ func (w *Watcher) evaluate(ctx context.Context, q store.Q, id uuid.UUID, tipTime
 	}
 	r, err := invoice.Next(inv.Status, f)
 	if err != nil {
-		return fmt.Errorf("%w: invoice %s: %v", ErrHalt, id, err)
+		return fmt.Errorf("%w: invoice %s: %w", ErrHalt, id, err)
 	}
 
 	prev := inv.Status
@@ -449,7 +449,8 @@ func (w *Watcher) evaluate(ctx context.Context, q store.Q, id uuid.UUID, tipTime
 	for _, t := range newlyConfirmed {
 		// Funds that did not move the status: wrong token, or the invoice
 		// was already terminal. They are in the ledger; tell the merchant.
-		if t.TokenID == inv.Token.ID && !(r.Status == prev && r.Status.Terminal()) {
+		statusUnchangedTerminal := r.Status == prev && r.Status.Terminal()
+		if t.TokenID == inv.Token.ID && !statusUnchangedTerminal {
 			continue
 		}
 		ev, err := view.NewEvent(invoice.EventFundsReceived, inv, "", &view.Transfer{
