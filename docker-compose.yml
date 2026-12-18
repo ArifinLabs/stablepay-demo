@@ -1,0 +1,80 @@
+# Local demo stack: Postgres, an Anvil devnet with mock USDT/USDC, the API,
+# the watcher and an example webhook receiver. Everything here is test-only:
+# the keys and xpub are public test values.
+name: stablepay-demo
+
+x-app-env: &app-env
+  DATABASE_URL: postgres://stablepay:stablepay@postgres:5432/stablepay?sslmode=disable
+  RPC_URL: http://anvil:8545
+  # Deterministic addresses of the first two contracts deployed by Anvil's
+  # first dev account (see contracts/script/DeployMocks.s.sol).
+  TOKENS: USDT:0x5FbDB2315678afecb367f032d93F642f64180aa3,USDC:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+  # Account xpub (m/44'/60'/0') of the public BIP-39 test mnemonic
+  # "abandon abandon ... about". TEST ONLY: anyone can spend from it.
+  HD_XPUB: xpub6DCoCpSuQZB2jawqnGMEPS63ePKWkwWPH4TU45Q7LPXWuNd8TMtVxRrgjtEshuqpK3mdhaWHPFsBngh5GFZaM6si3yZdUsT8ddYM3PwnATt
+  ADMIN_TOKEN: ${ADMIN_TOKEN:-local-demo-admin-token}
+  CONFIRMATIONS: ${CONFIRMATIONS:-12}
+  START_BLOCK: "0"
+  POLL_INTERVAL: 1s
+  PUBLIC_BASE_URL: http://localhost:${API_PORT:-8080}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: stablepay
+      POSTGRES_PASSWORD: stablepay
+      POSTGRES_DB: stablepay
+    ports: ["127.0.0.1:5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stablepay"]
+      interval: 2s
+      retries: 30
+
+  anvil:
+    image: ghcr.io/foundry-rs/foundry:v1.7.1
+    # A block every 2 seconds, so confirmations visibly tick up in the demo.
+    command: ["anvil --host 0.0.0.0 --chain-id 31337 --block-time 2"]
+    ports: ["127.0.0.1:${ANVIL_PORT:-8545}:8545"]
+    healthcheck:
+      test: ["CMD", "cast", "block-number", "--rpc-url", "http://localhost:8545"]
+      interval: 2s
+      retries: 30
+
+  deploy-mocks:
+    image: ghcr.io/foundry-rs/foundry:v1.7.1
+    depends_on:
+      anvil: { condition: service_healthy }
+    volumes: ["./contracts:/contracts", "./scripts:/scripts:ro"]
+    working_dir: /contracts
+    environment:
+      RPC_URL: http://anvil:8545
+    command: ["sh /scripts/deploy-mocks.sh"]
+
+  api:
+    build: .
+    command: ["api"]
+    environment: *app-env
+    ports: ["127.0.0.1:${API_PORT:-8080}:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      deploy-mocks: { condition: service_completed_successfully }
+
+  watcher:
+    build: .
+    command: ["watcher"]
+    environment: *app-env
+    depends_on:
+      postgres: { condition: service_healthy }
+      deploy-mocks: { condition: service_completed_successfully }
+    restart: on-failure
+
+  # The demo script starts this after creating a merchant, passing the
+  # webhook secret the API generated.
+  webhook-receiver:
+    build: .
+    entrypoint: ["/webhook-receiver"]
+    environment:
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+      LISTEN_ADDR: ":9000"
+    profiles: ["receiver"]
