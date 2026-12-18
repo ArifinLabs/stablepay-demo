@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay with stablecoins · stablepay-demo</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --ink: #14161a; --muted: #5b6270; --line: #e3e6eb;
+    --accent: #1f5eff; --ok: #0f7b3e; --ok-bg: #e6f4ec; --warn: #8a5300; --warn-bg: #fdf1dc;
+    --bad: #b42318; --bad-bg: #fde8e6; --info: #1f4fbf; --info-bg: #e8eefc;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 440px; margin: 40px auto; padding: 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
+  .brand { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; }
+  h1 { font-size: 15px; font-weight: 500; color: var(--muted); margin: 0; }
+  .amount { font-size: 36px; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .amount small { font-size: 18px; font-weight: 600; color: var(--muted); }
+  .network { font-size: 14px; color: var(--muted); margin: 0 0 20px; }
+  .status { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px;
+            font-weight: 600; margin-bottom: 20px; background: var(--info-bg); color: var(--info); }
+  .status .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex: none; }
+  .status.waiting .dot { animation: pulse 1.4s ease-in-out infinite; }
+  .status.ok { background: var(--ok-bg); color: var(--ok); }
+  .status.warn { background: var(--warn-bg); color: var(--warn); }
+  .status.bad { background: var(--bad-bg); color: var(--bad); }
+  .status p { margin: 0; }
+  .status .detail { font-weight: 400; font-size: 14px; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .status.waiting .dot { animation: none; } }
+  .qr { display: block; margin: 0 auto 20px; width: 220px; height: 220px; image-rendering: pixelated;
+        border: 1px solid var(--line); border-radius: 12px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .row { display: flex; gap: 8px; }
+  .row output { flex: 1; font-family: var(--mono); font-size: 13px; word-break: break-all;
+                background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; }
+  button { font: inherit; font-size: 14px; font-weight: 600; border: 1px solid var(--line); background: var(--card);
+           color: var(--ink); border-radius: 8px; padding: 0 12px; cursor: pointer; min-width: 72px; }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .meta { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted);
+          border-top: 1px solid var(--line); padding-top: 14px; margin-top: 6px; }
+  .meta strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .note { font-size: 13px; color: var(--muted); margin: 16px 4px 0; text-align: center; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <p class="brand">stablepay-demo · testnet only</p>
+    <h1>Amount due</h1>
+    <p class="amount"><span id="amount">…</span> <small id="token"></small></p>
+    <p class="network" id="network"></p>
+
+    <div class="status waiting" id="status" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <div><p id="status-title">Loading invoice…</p><p class="detail" id="status-detail"></p></div>
+    </div>
+
+    <div id="pay">
+      <img class="qr" id="qr" alt="QR code with the payment request for your wallet">
+      <div class="field">
+        <label for="address">Send exactly this amount to</label>
+        <div class="row">
+          <output id="address"></output>
+          <button type="button" data-copy="address" aria-label="Copy deposit address">Copy</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="token-contract">Token contract</label>
+        <div class="row">
+          <output id="token-contract"></output>
+          <button type="button" data-copy="token-contract" aria-label="Copy token contract">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="meta">
+      <span>Received <strong id="received">0</strong></span>
+      <span id="expiry-wrap">Expires in <strong id="countdown">–</strong></span>
+    </div>
+  </div>
+  <p class="note">Only send the token shown above, on the network shown above. Other tokens are not counted as payment.</p>
+</main>
+
+<script>
+(() => {
+  const id = location.pathname.split("/").filter(Boolean)[1];
+  const $ = (x) => document.getElementById(x);
+  const networks = { 1: "Ethereum", 11155111: "Ethereum Sepolia testnet", 31337: "Local Anvil devnet" };
+
+  // [style, title, detail, show payment details]
+  const states = {
+    pending:   ["waiting", "Waiting for payment", "Send the exact amount from any wallet.", true],
+    detected:  ["waiting", "Payment seen, confirming", "Waiting for block confirmations. Keep this page open.", true],
+    confirmed: ["ok",   "Payment confirmed", "Thank you. You can close this page.", false],
+    overpaid:  ["ok",   "Payment confirmed (overpaid)", "You sent more than due. The merchant will contact you about the excess.", false],
+    underpaid: ["warn", "Payment incomplete", "Less than the amount arrived before the invoice expired. The merchant will contact you.", false],
+    expired:   ["bad",  "Invoice expired", "No payment arrived in time. Do not send funds to this address.", false],
+    late_paid: ["warn", "Payment arrived late", "Your payment arrived after the invoice expired. The merchant will review it.", false],
+  };
+
+  let expiresAt = null, skew = 0, last = null, timer = null;
+
+  function render(s) {
+    $("amount").textContent = s.amount_display;
+    $("token").textContent = s.token;
+    $("network").textContent = networks[s.chain_id] || ("Chain " + s.chain_id);
+    $("address").textContent = s.deposit_address;
+    $("token-contract").textContent = s.token_contract;
+    $("received").textContent = s.received_display + " " + s.token;
+    if (!$("qr").src) $("qr").src = location.pathname.replace(/\/$/, "") + "/qr.png";
+    expiresAt = new Date(s.expires_at);
+    skew = new Date(s.server_time) - new Date();
+
+    const st = states[s.status] || ["waiting", s.status, "", true];
+    $("status").className = "status " + st[0];
+    $("status-title").textContent = st[1];
+    $("status-detail").textContent = st[2];
+    $("pay").classList.toggle("hidden", !st[3]);
+    $("expiry-wrap").classList.toggle("hidden", !st[3]);
+    if (last !== s.status) { last = s.status; document.title = st[1] + " · stablepay-demo"; }
+    return st[3];
+  }
+
+  function tick() {
+    if (!expiresAt) return;
+    const ms = expiresAt - (Date.now() + skew);
+    if (ms <= 0) { $("countdown").textContent = "now"; return; }
+    const m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60;
+    $("countdown").textContent = m + ":" + String(sec).padStart(2, "0");
+  }
+
+  async function poll() {
+    let open = true;
+    try {
+      const r = await fetch("/pay/" + id + "/status", { cache: "no-store" });
+      if (r.status === 404) {
+        $("status").className = "status bad";
+        $("status-title").textContent = "Invoice not found";
+        return;
+      }
+      open = render(await r.json());
+    } catch (e) {
+      $("status-detail").textContent = "Connection problem, retrying…";
+    }
+    if (open) setTimeout(poll, 2000);
+  }
+
+  document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($(b.dataset.copy).textContent);
+      b.textContent = "Copied";
+      setTimeout(() => (b.textContent = "Copy"), 1500);
+    } catch (e) { b.textContent = "Select"; }
+  }));
+
+  timer = setInterval(tick, 1000);
+  poll();
+})();
+</script>
+</body>
+</html>

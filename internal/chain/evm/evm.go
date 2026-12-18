@@ -156,3 +156,24 @@ func Canonical(addr string) (string, error) {
 	}
 	return common.HexToAddress(addr).Hex(), nil
 }
+
+// decimalsSelector is the first 4 bytes of keccak256("decimals()").
+var decimalsSelector = crypto.Keccak256([]byte("decimals()"))[:4]
+
+// Decimals reads a token's decimals from the contract, so configuration
+// cannot disagree with the chain about what a minor unit is.
+func (c *Client) Decimals(ctx context.Context, token string) (int, error) {
+	to := common.HexToAddress(token)
+	out, err := c.rpc.CallContract(ctx, ethereum.CallMsg{To: &to, Data: decimalsSelector}, nil)
+	if err != nil {
+		return 0, fmt.Errorf("evm: decimals() on %s: %w", token, err)
+	}
+	if len(out) != 32 {
+		return 0, fmt.Errorf("evm: decimals() on %s returned %d bytes; is it an ERC-20 contract?", token, len(out))
+	}
+	d := new(big.Int).SetBytes(out)
+	if !d.IsUint64() || d.Uint64() > 36 {
+		return 0, fmt.Errorf("evm: decimals() on %s returned %s", token, d)
+	}
+	return int(d.Uint64()), nil
+}
