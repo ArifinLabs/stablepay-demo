@@ -1,0 +1,65 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.16.0
+      - name: gofmt
+        run: test -z "$(gofmt -l cmd internal examples test web)"
+
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: stablepay
+          POSTGRES_PASSWORD: stablepay
+          POSTGRES_DB: stablepay
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U stablepay" --health-interval 2s --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgres://stablepay:stablepay@localhost:5432/stablepay?sslmode=disable
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+
+      - name: Contracts (build + test)
+        working-directory: contracts
+        run: forge build && forge test
+
+      - name: Unit tests (with Postgres)
+        run: go test -race -count=1 ./...
+
+      - name: Integration test (Anvil + Postgres)
+        run: go test -count=1 -tags integration -v ./test/integration/...
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image
+        run: docker build -t stablepay-demo .

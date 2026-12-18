@@ -1,0 +1,33 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - errorlint
+    - gosec
+    - misspell
+    - noctx
+    - unconvert
+  settings:
+    errcheck:
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+    gosec:
+      excludes:
+        # Unhandled errors are errcheck's job (avoids double reports).
+        - G104
+        # Integer conversions are bounds-checked where they matter (amounts use
+        # big.Int; block numbers and HD indexes are range-limited by the
+        # database and the chain). The remaining conversions are safe.
+        - G115
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [gosec, noctx, errcheck]
+      - path: test/
+        linters: [gosec, noctx]
+      - path: examples/
+        linters: [gosec]
