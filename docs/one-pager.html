@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!-- Source of docs/ONE-PAGER.pdf. Regenerate with: bash scripts/one-pager-pdf.sh -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accept USDT and USDC in your app, safely</title>
+<style>
+  @page { size: A4; margin: 12mm 15mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #15181d; font: 9.3pt/1.38 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  h1 { font-size: 20pt; line-height: 1.15; margin: 0 0 2pt; letter-spacing: -.01em; }
+  .sub { color: #555d6b; margin: 0 0 10pt; }
+  h2 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: .06em; color: #1f4fbf; margin: 9pt 0 3pt; }
+  p { margin: 0 0 5pt; }
+  ul { margin: 0; padding-left: 13pt; }
+  li { margin: 0 0 2.5pt; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; }
+  table { width: 100%; border-collapse: collapse; }
+  td { vertical-align: top; padding: 2.5pt 6pt 2.5pt 0; border-top: 1px solid #e3e6eb; }
+  td:first-child { width: 30%; font-weight: 600; }
+  code { font-family: Consolas, ui-monospace, monospace; font-size: 8.8pt; background: #f1f3f6; padding: 0 2pt; border-radius: 2pt; }
+  .flow { margin: 4pt 0 2pt; }
+  .foot { margin-top: 10pt; padding-top: 5pt; border-top: 1px solid #e3e6eb; color: #555d6b; font-size: 8.4pt; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+  <h1>Accept USDT and USDC in your app, safely</h1>
+  <p class="sub">stablepay-demo: a reference implementation of stablecoin payments in Go, PostgreSQL and go-ethereum</p>
+
+  <h2>The problem</h2>
+  <p>Taking a stablecoin payment looks like “show an address, wait for a transfer”. In production, the hard part is everything around that:</p>
+  <ul>
+    <li><b>Which payment belongs to which order?</b> A shared address cannot tell you.</li>
+    <li><b>When is a payment final?</b> A transfer you saw can disappear in a chain reorg. If you ship on the first sighting, you can ship for free.</li>
+    <li><b>What if the service restarts or misses blocks?</b> Missed transfers mean angry customers. Double-counted ones mean lost money.</li>
+    <li><b>What if the customer pays too little, too much, too late, or in the wrong token?</b></li>
+    <li><b>Can you prove the books match the chain?</b> Finance and auditors will ask.</li>
+  </ul>
+
+  <h2>How it works</h2>
+  <svg class="flow" viewBox="0 0 720 150" width="88%" style="display:block;margin:2pt auto 0" role="img" aria-label="Payment flow: invoice, deposit address, customer pays, detected, confirmed, then ledger, webhook and reconciliation">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a93a3"/></marker>
+      <style>
+        .b{fill:#f4f6fa;stroke:#c9d0dc;stroke-width:1}
+        .k{fill:#e8eefc;stroke:#1f4fbf;stroke-width:1.2}
+        .g{fill:#e6f4ec;stroke:#0f7b3e;stroke-width:1.2}
+        .t{font:600 10.5px 'Segoe UI',sans-serif;fill:#15181d;text-anchor:middle}
+        .s{font:9.5px 'Segoe UI',sans-serif;fill:#555d6b;text-anchor:middle}
+        .l{stroke:#8a93a3;stroke-width:1.2;fill:none;marker-end:url(#a)}
+      </style>
+    </defs>
+    <rect class="b" x="2" y="10" width="118" height="54" rx="8"/><text class="t" x="61" y="33">Your backend</text><text class="s" x="61" y="49">creates an invoice</text>
+    <rect class="b" x="146" y="10" width="118" height="54" rx="8"/><text class="t" x="205" y="33">Unique address</text><text class="s" x="205" y="49">derived from an xpub</text>
+    <rect class="b" x="290" y="10" width="118" height="54" rx="8"/><text class="t" x="349" y="33">Customer pays</text><text class="s" x="349" y="49">USDT or USDC</text>
+    <rect class="k" x="434" y="10" width="118" height="54" rx="8"/><text class="t" x="493" y="33">Watcher: detected</text><text class="s" x="493" y="49">transfer seen, 0 conf</text>
+    <rect class="k" x="578" y="10" width="138" height="54" rx="8"/><text class="t" x="647" y="33">Confirmed</text><text class="s" x="647" y="49">12 blocks, reorg-checked</text>
+    <path class="l" d="M120 37H144"/><path class="l" d="M264 37H288"/><path class="l" d="M408 37H432"/><path class="l" d="M552 37H576"/>
+    <rect class="g" x="290" y="92" width="130" height="50" rx="8"/><text class="t" x="355" y="113">Ledger entry</text><text class="s" x="355" y="128">Dr deposit / Cr merchant</text>
+    <rect class="g" x="438" y="92" width="130" height="50" rx="8"/><text class="t" x="503" y="113">Signed webhook</text><text class="s" x="503" y="128">HMAC, event ID, retries</text>
+    <rect class="g" x="586" y="92" width="130" height="50" rx="8"/><text class="t" x="651" y="113">Reconciliation</text><text class="s" x="651" y="128">ledger = chain, diff 0</text>
+    <path class="l" d="M647 64V78H355V90"/><path class="l" d="M503 78V90"/><path class="l" d="M651 78V90"/>
+  </svg>
+
+  <h2>Guarantees</h2>
+  <table>
+    <tr><td>No keys on the server</td><td>The service holds only an xpub. It derives a fresh address per invoice and can sign nothing.</td></tr>
+    <tr><td>One address per invoice, never reused</td><td>Every payment maps to exactly one order, even a late one.</td></tr>
+    <tr><td>Final means final</td><td>Paid only after N confirmations (default 12). Shallow reorgs roll back automatically. A deeper reorg halts the watcher for a human.</td></tr>
+    <tr><td>Nothing lost on restart</td><td>Every block batch commits atomically with its cursor. Replays are idempotent.</td></tr>
+    <tr><td>Every edge case has a state</td><td>pending, detected, confirmed, overpaid, underpaid, expired, late_paid. Each transition is documented and tested.</td></tr>
+    <tr><td>Integer money</td><td>Minor units end to end (<code>"25000000"</code> = 25 USDT). No floats in the API, the code or the database.</td></tr>
+    <tr><td>Webhooks you can trust</td><td>HMAC-SHA256 with a timestamp (replay protection), an event ID (dedupe), retries with backoff, and a transactional outbox (no lost or phantom events).</td></tr>
+    <tr><td>Books that balance</td><td>Double-entry, append-only ledger. The database rejects unbalanced journals. Reconciliation against on-chain balances prints difference 0.</td></tr>
+  </table>
+
+  <div class="cols">
+    <div>
+      <h2>What a client gets</h2>
+      <ul>
+        <li><b>A working integration</b>: invoice API, deposit addresses, chain watcher, webhooks, ledger and reconciliation, adapted to your stack and chains (Ethereum, L2s, other EVM chains; Tron on request).</li>
+        <li><b>Tests that prove it</b>: every state transition, the signature scheme, reorgs and restarts against Postgres, and an end-to-end test on a local chain in CI.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>&nbsp;</h2>
+      <ul>
+        <li><b>A runnable demo</b>: <code>make demo</code> runs one full payment in about a minute.</li>
+        <li><b>Documentation</b>: architecture, the state machine, security notes, and a webhook receiver your team can copy.</li>
+        <li><b>A clear path to production</b>: key custody with KMS/HSM or an MPC provider, sweeping to treasury, monitoring and alerting, RPC redundancy, refunds.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot"><span>Testnet reference code · MIT licensed · no real funds, no custody</span><span>Go · PostgreSQL · go-ethereum · Foundry</span></div>
+</body>
+</html>

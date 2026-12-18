@@ -6,6 +6,9 @@ handling, signed webhooks, a double-entry ledger and reconciliation against the
 chain. Written in Go with PostgreSQL and go-ethereum. It runs end to end on a
 local Anvil devnet with one command, and on Ethereum Sepolia.
 
+For a one-page summary, see [docs/ONE-PAGER.md](docs/ONE-PAGER.md)
+([PDF](docs/ONE-PAGER.pdf)).
+
 > Testnet and devnet only. This repository holds no real keys and moves no
 > real funds. It is a sample, not a custody product.
 
@@ -33,15 +36,15 @@ $ make demo
 ==> Creating an invoice for 25000000 USDT minor units
 invoice:  08e4e067-4366-417a-a0f0-134e1f0da093
 address:  0x9858EfFD232B4033E47d90003D41EC34EcaEda94
-checkout: http://localhost:8080/pay/08e4e067-…   <- open this in a browser
+checkout: http://localhost:8080/pay/08e4e067-â€¦   <- open this in a browser
 ==> Customer pays from a test wallet
 ==> Waiting for confirmations (12 blocks at 2s each)
 20:19:41 status: detected
 20:20:04 status: confirmed
 ==> Webhooks the merchant received (signature verified by the receiver)
-event 7a204a1d-… invoice.detected: invoice 08e4e067-… is detected (amount 25000000, received 0)
-event c9f452db-… invoice.confirmed: invoice 08e4e067-… is confirmed (amount 25000000, received 25000000)
--> fulfil order for invoice 08e4e067-…
+event 7a204a1d-â€¦ invoice.detected: invoice 08e4e067-â€¦ is detected (amount 25000000, received 0)
+event c9f452db-â€¦ invoice.confirmed: invoice 08e4e067-â€¦ is confirmed (amount 25000000, received 25000000)
+-> fulfil order for invoice 08e4e067-â€¦
 ==> Reconciling the ledger with on-chain balances
                                      ADDRESS  TOKEN     LEDGER   ON CHAIN  DIFF
   0x9858EfFD232B4033E47d90003D41EC34EcaEda94   USDT  25.000000  25.000000     0
