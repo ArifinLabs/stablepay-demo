@@ -35,7 +35,7 @@ func (q Q) InsertEvent(ctx context.Context, e Event) error {
 func (q Q) InvoiceEvents(ctx context.Context, invoiceID uuid.UUID) ([]Event, error) {
 	rows, err := q.db.Query(ctx, `
 		SELECT id, merchant_id, invoice_id, type, payload, created_at FROM events
-		WHERE invoice_id = $1 ORDER BY created_at, id`, invoiceID)
+		WHERE invoice_id = $1 ORDER BY seq`, invoiceID)
 	if err != nil {
 		return nil, err
 	}
@@ -120,7 +120,7 @@ type DeliveryStatus struct {
 func (q Q) InvoiceDeliveries(ctx context.Context, invoiceID uuid.UUID) ([]DeliveryStatus, error) {
 	rows, err := q.db.Query(ctx, `
 		SELECT e.id, e.type, d.status, d.attempts FROM events e JOIN webhook_deliveries d ON d.event_id = e.id
-		WHERE e.invoice_id = $1 ORDER BY e.created_at, e.id`, invoiceID)
+		WHERE e.invoice_id = $1 ORDER BY e.seq`, invoiceID)
 	if err != nil {
 		return nil, err
 	}

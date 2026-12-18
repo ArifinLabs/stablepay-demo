@@ -146,13 +146,14 @@ CREATE TRIGGER ledger_journals_append_only BEFORE UPDATE OR DELETE ON ledger_jou
 -- without happening. The id is the idempotency key receivers dedupe on.
 CREATE TABLE events (
     id          uuid PRIMARY KEY,
+    seq         bigserial   NOT NULL UNIQUE,  -- insertion order, also within one transaction
     merchant_id uuid        NOT NULL REFERENCES merchants (id),
     invoice_id  uuid        NOT NULL REFERENCES invoices (id),
     type        text        NOT NULL,
     payload     jsonb       NOT NULL,
     created_at  timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX events_by_invoice ON events (invoice_id, created_at);
+CREATE INDEX events_by_invoice ON events (invoice_id, seq);
 
 CREATE TABLE webhook_deliveries (
     event_id         uuid PRIMARY KEY REFERENCES events (id),
